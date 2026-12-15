@@ -1,0 +1,108 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-assoc-0126-idn-gapki
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.gapkipalmoilassociation.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-assoc-0126-idn-gapki")
+  (:iri-base "https://itonami.cloud/ns/gapki-palm-oil-association#")
+
+  (class :gapki-palm-oil-association/AssociationMember
+    (:extends [:kotoba/Resource])
+    (:implements [:gapki-palm-oil-association/DomainGovernedArtifact])
+    (:primary-key :gapki-palm-oil-association/entityId)
+    (:required [:gapki-palm-oil-association/entityId :gapki-palm-oil-association/memberName :gapki-palm-oil-association/membershipTier :gapki-palm-oil-association/registrationDate :gapki-palm-oil-association/annualProductionTonnes :gapki-palm-oil-association/isActive])
+    (:invariant "Every AssociationMember must have a unique entityId and an active membershipTier before any ComplianceFact can be recorded against it.")
+    (:meaning "governor"))
+
+  (class :gapki-palm-oil-association/IndustryRegulation
+    (:extends [:kotoba/Resource])
+    (:implements [:gapki-palm-oil-association/DomainGovernedArtifact])
+    (:primary-key :gapki-palm-oil-association/entityId)
+    (:required [:gapki-palm-oil-association/entityId :gapki-palm-oil-association/regulationCode :gapki-palm-oil-association/regulationTitle :gapki-palm-oil-association/issuingAuthority :gapki-palm-oil-association/effectiveDate :gapki-palm-oil-association/isicCode])
+    (:invariant "An IndustryRegulation must reference a valid issuingAuthority and carry an isicCode matching 0126 before it can be linked to ComplianceFacts")
+    (:meaning "authority"))
+
+  (class :gapki-palm-oil-association/ComplianceFact
+    (:extends [:kotoba/Resource])
+    (:implements [:gapki-palm-oil-association/DomainGovernedArtifact])
+    (:primary-key :gapki-palm-oil-association/entityId)
+    (:required [:gapki-palm-oil-association/entityId :gapki-palm-oil-association/factSummary :gapki-palm-oil-association/complianceStatus :gapki-palm-oil-association/auditDate :gapki-palm-oil-association/severityScore :gapki-palm-oil-association/isVerified])
+    (:invariant "A ComplianceFact cannot transition to isVerified=true unless its auditDate is set and severityScore is between 1 and 5.")
+    (:meaning "audit-ledger"))
+
+  (class :gapki-palm-oil-association/PlantationRegion
+    (:extends [:kotoba/Resource])
+    (:implements [:gapki-palm-oil-association/DomainGovernedArtifact])
+    (:primary-key :gapki-palm-oil-association/entityId)
+    (:required [:gapki-palm-oil-association/entityId :gapki-palm-oil-association/regionName :gapki-palm-oil-association/provinceCode :gapki-palm-oil-association/totalAreaHectares :gapki-palm-oil-association/regionEstablished :gapki-palm-oil-association/isActiveRegion])
+    (:invariant "A PlantationRegion must have a valid provinceCode and totalAreaHectares > 0 before any ExportShipment can be associated with it.")
+    (:meaning "geographic-boundary"))
+
+  (class :gapki-palm-oil-association/ExportShipment
+    (:extends [:kotoba/Resource])
+    (:implements [:gapki-palm-oil-association/DomainGovernedArtifact])
+    (:primary-key :gapki-palm-oil-association/entityId)
+    (:required [:gapki-palm-oil-association/entityId :gapki-palm-oil-association/shipmentReference :gapki-palm-oil-association/destinationCountry :gapki-palm-oil-association/volumeTonnes :gapki-palm-oil-association/shipmentDate :gapki-palm-oil-association/isCustomsCleared])
+    (:invariant "An ExportShipment cannot have isCustomsCleared=true unless volumeTonnes > 0 and shipmentDate is set.")
+    (:meaning "customs-gate"))
+
+  (relation :gapki-palm-oil-association/memberRegulationObligation
+    (:from :gapki-palm-oil-association/AssociationMember)
+    (:to :gapki-palm-oil-association/IndustryRegulation)
+    (:foreign-key :gapki-palm-oil-association/entityId))
+
+  (relation :gapki-palm-oil-association/regulationComplianceRecord
+    (:from :gapki-palm-oil-association/IndustryRegulation)
+    (:to :gapki-palm-oil-association/ComplianceFact)
+    (:foreign-key :gapki-palm-oil-association/entityId))
+
+  (relation :gapki-palm-oil-association/memberPlantationRegion
+    (:from :gapki-palm-oil-association/AssociationMember)
+    (:to :gapki-palm-oil-association/PlantationRegion)
+    (:foreign-key :gapki-palm-oil-association/entityId))
+
+  (relation :gapki-palm-oil-association/regionExportShipment
+    (:from :gapki-palm-oil-association/PlantationRegion)
+    (:to :gapki-palm-oil-association/ExportShipment)
+    (:foreign-key :gapki-palm-oil-association/entityId))
+
+  (relation :gapki-palm-oil-association/memberExportShipment
+    (:from :gapki-palm-oil-association/AssociationMember)
+    (:to :gapki-palm-oil-association/ExportShipment)
+    (:foreign-key :gapki-palm-oil-association/entityId))
+
+  (action :gapki-palm-oil-association/register-association-member
+    (:target :gapki-palm-oil-association/AssociationMember)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new corporate entity as a GAPKI member with tier assignment and initial production data."))
+
+  (action :gapki-palm-oil-association/record-compliance-fact
+    (:target :gapki-palm-oil-association/ComplianceFact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Logs an auditable compliance finding against a member's adherence to a specific industry regulation."))
+
+  (action :gapki-palm-oil-association/update-plantation-region
+    (:target :gapki-palm-oil-association/PlantationRegion)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Updates the area, status, or administrative details of a palm oil plantation region."))
+
+  (action :gapki-palm-oil-association/log-export-shipment
+    (:target :gapki-palm-oil-association/ExportShipment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a new palm oil export shipment with volume, destination, and customs tracking data."))
+
+  (action :gapki-palm-oil-association/verify-compliance-fact
+    (:target :gapki-palm-oil-association/ComplianceFact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a compliance fact as independently verified by an auditor or third-party assessor."))
+
+)
