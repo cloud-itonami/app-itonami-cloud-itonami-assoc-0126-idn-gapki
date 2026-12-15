@@ -1,0 +1,82 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-assoc-01-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiCloudItonamiAssoc0126IdnGa",
+  "ontologySha256": "fa9980d9f6b4744a593a848adbb57250b48bb2149f48454f9a8184e206072cf9",
+  "ontologyMetadataSha256": "e192d8c455e07ec1c62c6c56969aa666d2905b80a6c490e699948c2e4bc4a41c",
+  "sdkTreeSha256": "e993469bc8b82652bbcc574ec229ce0d6ef3188ffd3ca9b88110c0cc1690107e",
+  "fileCount": 18,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "a8a5be84cde0248fa2b77b2b7bcccb0fdf9a18525ae55a23274dc24c8b4738ea"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "f9a2de9cce632b0bafbf81eab116ad0e2beb633c2c42fd56e8eec4f9edca3bd9"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "72e16fa256edf3566e2d93260a1f500abba4b7f67f49a7db385f268db67781fe"
+    },
+    {
+      "path": "sdk/ontology/actions/logExportShipment.ts",
+      "sha256": "3ba7a42c7d3b8379eeea1baf4e553de3ec670a69acfaa67196e72b512561fc32"
+    },
+    {
+      "path": "sdk/ontology/actions/recordComplianceFact.ts",
+      "sha256": "800b4cb7fc726a9dde00feac99df797c676f2cfd8f6ebe0b6477be54955d0eb8"
+    },
+    {
+      "path": "sdk/ontology/actions/registerAssociationMember.ts",
+      "sha256": "447b2cc217e59c8bca1c056a4e36c1474b8ea20d74e79fd96c8273a20f8eefbb"
+    },
+    {
+      "path": "sdk/ontology/actions/updatePlantationRegion.ts",
+      "sha256": "a709452285089c08b38dfb4ae19f2f36213b8c091313bc77d907d4360c1be0bf"
+    },
+    {
+      "path": "sdk/ontology/actions/verifyComplianceFact.ts",
+      "sha256": "8b6dce9ba37b80c19257e64901c8ec1429ffa0607b504efb65fe94c885acd77e"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "8de8263156e927161eb2b74459d79ee5442e39e075bcb8868a3c704eee521a40"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "eb3a39b6adbffa619de3f8a5742b55b225ab8aecdda20fa439b7d6c938b0acf3"
+    },
+    {
+      "path": "sdk/ontology/objects/AssociationMember.ts",
+      "sha256": "6b7d2a255b062cae571b285e43d14247043030c697cd9d10d78bf84496a0d4e0"
+    },
+    {
+      "path": "sdk/ontology/objects/ComplianceFact.ts",
+      "sha256": "fd88e7a3f21f36eb04b87c79ff268adef446118b1fb38c2ce505c62a0bda63cf"
+    },
+    {
+      "path": "sdk/ontology/objects/ExportShipment.ts",
+      "sha256": "c505d863da476370365763c206ddcb1adef240034c22247d2c1c02809824726e"
+    },
+    {
+      "path": "sdk/ontology/objects/IndustryRegulation.ts",
+      "sha256": "4989e4b5381468eedaf76ed5b828f00075786043277e62578955033921daef20"
+    },
+    {
+      "path": "sdk/ontology/objects/PlantationRegion.ts",
+      "sha256": "60e18f88c8afe86f022352762383c4b9a809e7de3fd0b3bd80bb0628e28ad674"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
