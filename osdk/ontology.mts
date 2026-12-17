@@ -1,7 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
   defineLink,
   defineObject,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -29,267 +34,327 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-// Governance shell: west-manifest gov/DomainGovernedArtifact from ./governance-core.mts (codex:awai-network-oac-wave4),
-// instead of a per-repository copy.
-import {
-  domainGovernedArtifact,
-  governedInterfaceMapping,
-  sptEgressPermitted,
-  sptExecutionMode,
-  sptGovernanceStatus,
-  sptValidationDigest,
-} from "./governance-core.mts";
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
+  apiName: "validationDigest",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptExecutionMode = importSharedPropertyType({
+  apiName: "executionMode",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptEgressPermitted = importSharedPropertyType({
+  apiName: "egressPermitted",
+  packageName: "gov",
+  typeHint: "boolean",
+});
+export const sptGovernanceStatus = importSharedPropertyType({
+  apiName: "governanceStatus",
+  packageName: "gov",
+  typeHint: "string",
+});
 
-export { domainGovernedArtifact, sptEgressPermitted, sptExecutionMode, sptGovernanceStatus, sptValidationDigest };
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
+  },
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-const interfaceMapping = governedInterfaceMapping;
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-export const objAssociationMember = defineObject({
-  apiName: "AssociationMember",
-  displayName: "Association Member",
-  pluralDisplayName: "Association Members",
-  description: "A corporate entity that holds membership in GAPKI, representing a palm oil plantation, mill, or trading company.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.BunruiTaikeiScheme",
+  displayName: "Bunrui Taikei Scheme",
+  pluralDisplayName: "Bunrui Taikei Schemes",
+  primaryKeyPropertyApiName: "schemeId",
+  titlePropertyApiName: "schemeId",
+  properties: [
+    { apiName: "schemeId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+const interfaceMapping = [
+  {
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
+    propertyMapping: [
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
+    ],
+  },
+];
+
+export const objAssoc0126IdnGapkiSchemeEntry = defineObject({
+  apiName: "Assoc0126IdnGapkiSchemeEntry",
+  displayName: "ASSOC-0126-IDN-GAPKI Scheme Entry",
+  pluralDisplayName: "ASSOC-0126-IDN-GAPKI Scheme Entrys",
+  description: "Confirmed canonical scheme entry aligned to oac.BunruiTaikeiScheme (ASSOC-0126-IDN-GAPKI).",
+  primaryKeyPropertyApiName: "schemeEntryId",
+  titlePropertyApiName: "schemeEntryId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    memberName: str(),
-    membershipTier: str(),
-    registrationDate: ts(),
-    annualProductionTonnes: dbl(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    schemeEntryId: str(),
+    schemeCode: str(),
+    canonicalParentScheme: str(),
+    codebookDigest: str(),
+    revisionLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objIndustryRegulation = defineObject({
-  apiName: "IndustryRegulation",
-  displayName: "Industry Regulation",
-  pluralDisplayName: "Industry Regulations",
-  description: "A regulatory rule or policy issued by GAPKI or referenced by Indonesian authorities governing the palm oil sector under ISIC 0126.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objAssoc0126IdnGapkiConceptNode = defineObject({
+  apiName: "Assoc0126IdnGapkiConceptNode",
+  displayName: "ASSOC-0126-IDN-GAPKI Concept Node",
+  pluralDisplayName: "ASSOC-0126-IDN-GAPKI Concept Nodes",
+  description: "Deterministic classification node implementing oac.ContentAddressedArtifact.",
+  primaryKeyPropertyApiName: "conceptNodeId",
+  titlePropertyApiName: "conceptNodeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    regulationCode: str(),
-    regulationTitle: str(),
-    issuingAuthority: str(),
-    effectiveDate: ts(),
-    isicCode: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    conceptNodeId: str(),
+    classificationCode: str(),
+    canonicalLabel: str(),
+    hierarchyDepth: int(),
+    parentConceptCode: str(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objComplianceFact = defineObject({
-  apiName: "ComplianceFact",
-  displayName: "Compliance Fact",
-  pluralDisplayName: "Compliance Facts",
-  description: "An auditable fact record documenting a member's compliance status against a specific industry regulation.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objAssoc0126IdnGapkiCrosswalkEdge = defineObject({
+  apiName: "Assoc0126IdnGapkiCrosswalkEdge",
+  displayName: "ASSOC-0126-IDN-GAPKI Crosswalk Edge",
+  pluralDisplayName: "ASSOC-0126-IDN-GAPKI Crosswalk Edges",
+  description: "Deterministic typed crosswalk link connecting ASSOC-0126-IDN-GAPKI concepts to external registries.",
+  primaryKeyPropertyApiName: "crosswalkEdgeId",
+  titlePropertyApiName: "crosswalkEdgeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    factSummary: str(),
-    complianceStatus: str(),
-    auditDate: ts(),
-    severityScore: int(),
-    isVerified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    crosswalkEdgeId: str(),
+    targetSchemeCode: str(),
+    targetConceptCode: str(),
+    mappingRelation: str(),
+    conceptNodeId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objPlantationRegion = defineObject({
-  apiName: "PlantationRegion",
-  displayName: "Plantation Region",
-  pluralDisplayName: "Plantation Regions",
-  description: "A geographic region in Indonesia where palm oil plantations are concentrated, used to segment member activity.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objAssoc0126IdnGapkiReceipt = defineObject({
+  apiName: "Assoc0126IdnGapkiReceipt",
+  displayName: "ASSOC-0126-IDN-GAPKI Yataverse Receipt",
+  pluralDisplayName: "ASSOC-0126-IDN-GAPKI Yataverse Receipts",
+  description: "Content-addressed CARv2 / B2 persistence receipt for ASSOC-0126-IDN-GAPKI.",
+  primaryKeyPropertyApiName: "receiptId",
+  titlePropertyApiName: "receiptId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    regionName: str(),
-    provinceCode: str(),
-    totalAreaHectares: dbl(),
-    regionEstablished: ts(),
-    isActiveRegion: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    receiptId: str(),
+    rootCid: str(),
+    storageBackend: str(),
+    verifiedAt: ts(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objExportShipment = defineObject({
-  apiName: "ExportShipment",
-  displayName: "Export Shipment",
-  pluralDisplayName: "Export Shipments",
-  description: "A record of a palm oil export shipment tracked under GAPKI oversight and ISIC 0126 classification.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    shipmentReference: str(),
-    destinationCountry: str(),
-    volumeTonnes: dbl(),
-    shipmentDate: ts(),
-    isCustomsCleared: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkMemberRegulationObligation = defineLink({
-  apiName: "memberRegulationObligation",
+export const linkSchemeToConceptNodes = defineLink({
+  apiName: "schemeToConceptNodes",
   one: {
-    object: objAssociationMember,
+    object: objAssoc0126IdnGapkiSchemeEntry,
     metadata: {
-      apiName: "regulations",
-      displayName: "regulations",
-      pluralDisplayName: "regulations",
+      apiName: "conceptNodes",
+      displayName: "conceptNodes",
+      pluralDisplayName: "conceptNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objIndustryRegulation,
+    object: objAssoc0126IdnGapkiConceptNode,
     metadata: {
-      apiName: "members",
-      displayName: "members",
-      pluralDisplayName: "members",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkRegulationComplianceRecord = defineLink({
-  apiName: "regulationComplianceRecord",
+export const linkConceptToCrosswalkEdges = defineLink({
+  apiName: "conceptToCrosswalkEdges",
   one: {
-    object: objIndustryRegulation,
+    object: objAssoc0126IdnGapkiConceptNode,
     metadata: {
-      apiName: "complianceFacts",
-      displayName: "complianceFacts",
-      pluralDisplayName: "complianceFacts",
+      apiName: "crosswalkEdges",
+      displayName: "crosswalkEdges",
+      pluralDisplayName: "crosswalkEdges",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objComplianceFact,
+    object: objAssoc0126IdnGapkiCrosswalkEdge,
     metadata: {
-      apiName: "regulation",
-      displayName: "regulation",
-      pluralDisplayName: "regulation",
+      apiName: "sourceConcept",
+      displayName: "sourceConcept",
+      pluralDisplayName: "sourceConcept",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "conceptNodeId",
 });
 
-export const linkMemberPlantationRegion = defineLink({
-  apiName: "memberPlantationRegion",
+export const linkSchemeToReceipts = defineLink({
+  apiName: "schemeToReceipts",
   one: {
-    object: objAssociationMember,
+    object: objAssoc0126IdnGapkiSchemeEntry,
     metadata: {
-      apiName: "regions",
-      displayName: "regions",
-      pluralDisplayName: "regions",
+      apiName: "persistenceReceipts",
+      displayName: "persistenceReceipts",
+      pluralDisplayName: "persistenceReceipts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objPlantationRegion,
+    object: objAssoc0126IdnGapkiReceipt,
     metadata: {
-      apiName: "members",
-      displayName: "members",
-      pluralDisplayName: "members",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkRegionExportShipment = defineLink({
-  apiName: "regionExportShipment",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "assoc0126IdnGapkiToRepositoryAnchor",
   one: {
-    object: objPlantationRegion,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "shipments",
-      displayName: "shipments",
-      pluralDisplayName: "shipments",
+      apiName: "assoc0126IdnGapkiGovernedRecords",
+      displayName: "assoc0126IdnGapkiGovernedRecords",
+      pluralDisplayName: "assoc0126IdnGapkiGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objExportShipment,
+    object: objAssoc0126IdnGapkiSchemeEntry,
     metadata: {
-      apiName: "region",
-      displayName: "region",
-      pluralDisplayName: "region",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const linkMemberExportShipment = defineLink({
-  apiName: "memberExportShipment",
+export const linkToCanonicalParent = defineLink({
+  apiName: "assoc0126IdnGapkiToCanonicalParent",
   one: {
-    object: objAssociationMember,
+    object: extCanonicalParent as unknown as ObjectType,
     metadata: {
-      apiName: "shipments",
-      displayName: "shipments",
-      pluralDisplayName: "shipments",
+      apiName: "assoc0126IdnGapkiSchemeItems",
+      displayName: "assoc0126IdnGapkiSchemeItems",
+      pluralDisplayName: "assoc0126IdnGapkiSchemeItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objExportShipment,
+    object: objAssoc0126IdnGapkiSchemeEntry,
     metadata: {
-      apiName: "members",
-      displayName: "members",
-      pluralDisplayName: "members",
+      apiName: "canonicalScheme",
+      displayName: "canonicalScheme",
+      pluralDisplayName: "canonicalScheme",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
-export const actionRegisterAssociationMember = defineCreateObjectAction({
-  objectType: objAssociationMember,
-  apiName: "register-association-member",
-  displayName: "Register Association Member",
-  description: "Registers a new corporate entity as a GAPKI member with tier assignment and initial production data.",
+export const actionConfirmTaxonomyScheme = defineCreateObjectAction({
+  objectType: objAssoc0126IdnGapkiSchemeEntry,
+  apiName: "confirm-taxonomy-scheme",
+  displayName: "Confirm Taxonomy Scheme",
+  description: "Confirm ASSOC-0126-IDN-GAPKI scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    memberName: reqStr(),
-    membershipTier: reqStr(),
-    registrationDate: reqTs(),
+    schemeEntryId: reqStr(),
+    schemeCode: reqStr(),
+    canonicalParentScheme: reqStr(),
+    codebookDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -298,17 +363,17 @@ export const actionRegisterAssociationMember = defineCreateObjectAction({
   },
 });
 
-export const actionRecordComplianceFact = defineCreateObjectAction({
-  objectType: objComplianceFact,
-  apiName: "record-compliance-fact",
-  displayName: "Record Compliance Fact",
-  description: "Logs an auditable compliance finding against a member's adherence to a specific industry regulation.",
+export const actionRegisterConceptNode = defineCreateObjectAction({
+  objectType: objAssoc0126IdnGapkiConceptNode,
+  apiName: "register-concept-node",
+  displayName: "Register Concept Node",
+  description: "Deterministically register a ASSOC-0126-IDN-GAPKI concept node from the official codebook.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    factSummary: reqStr(),
-    complianceStatus: reqStr(),
-    auditDate: reqTs(),
+    conceptNodeId: reqStr(),
+    classificationCode: reqStr(),
+    canonicalLabel: reqStr(),
+    hierarchyDepth: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -317,55 +382,17 @@ export const actionRecordComplianceFact = defineCreateObjectAction({
   },
 });
 
-export const actionUpdatePlantationRegion = defineCreateObjectAction({
-  objectType: objPlantationRegion,
-  apiName: "update-plantation-region",
-  displayName: "Update Plantation Region",
-  description: "Updates the area, status, or administrative details of a palm oil plantation region.",
+export const actionRecordCrosswalkEdge = defineCreateObjectAction({
+  objectType: objAssoc0126IdnGapkiCrosswalkEdge,
+  apiName: "record-crosswalk-edge",
+  displayName: "Record Crosswalk Edge",
+  description: "Record a verified crosswalk edge from ASSOC-0126-IDN-GAPKI.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    regionName: reqStr(),
-    provinceCode: reqStr(),
-    totalAreaHectares: reqDbl(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionLogExportShipment = defineCreateObjectAction({
-  objectType: objExportShipment,
-  apiName: "log-export-shipment",
-  displayName: "Log Export Shipment",
-  description: "Records a new palm oil export shipment with volume, destination, and customs tracking data.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    shipmentReference: reqStr(),
-    destinationCountry: reqStr(),
-    volumeTonnes: reqDbl(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionVerifyComplianceFact = defineCreateObjectAction({
-  objectType: objComplianceFact,
-  apiName: "verify-compliance-fact",
-  displayName: "Verify Compliance Fact",
-  description: "Marks a compliance fact as independently verified by an auditor or third-party assessor.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    factSummary: reqStr(),
-    complianceStatus: reqStr(),
-    auditDate: reqTs(),
+    crosswalkEdgeId: reqStr(),
+    targetSchemeCode: reqStr(),
+    targetConceptCode: reqStr(),
+    mappingRelation: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

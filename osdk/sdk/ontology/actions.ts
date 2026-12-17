@@ -1,5 +1,3 @@
-export { logExportShipment } from './actions/logExportShipment.js';
-export { recordComplianceFact } from './actions/recordComplianceFact.js';
-export { registerAssociationMember } from './actions/registerAssociationMember.js';
-export { updatePlantationRegion } from './actions/updatePlantationRegion.js';
-export { verifyComplianceFact } from './actions/verifyComplianceFact.js';
+export { confirmTaxonomyScheme } from './actions/confirmTaxonomyScheme.js';
+export { recordCrosswalkEdge } from './actions/recordCrosswalkEdge.js';
+export { registerConceptNode } from './actions/registerConceptNode.js';
