@@ -1,5 +1,5 @@
 export type $ExpectedClientVersion = '2.96.0';
-export const $osdkMetadata = { extraUserAgent: '@itonami/gapki-palm-oil-association-osdk/1' };
+export const $osdkMetadata = { extraUserAgent: '@itonami/assoc-0126-idn-gapki-osdk/1' };
 
 export const $ontologyRid = 'ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-assoc-01-v1';
 /**
